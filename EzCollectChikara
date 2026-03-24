@@ -1,0 +1,59 @@
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+
+local boxesFolder = workspace:WaitForChild("Scriptable"):WaitForChild("ChikaraBoxes")
+
+-- Rayfield UI
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+local Window = Rayfield:CreateWindow({
+   Name = "Auto Collector",
+   LoadingTitle = "Chikara Boxes",
+   LoadingSubtitle = "by you",
+   ConfigurationSaving = {Enabled = false}
+})
+
+local Tab = Window:CreateTab("Farm", 4483362458)
+
+local AutoCollect = false
+
+task.spawn(function()
+    while true do
+        if AutoCollect then
+            for _, box in ipairs(boxesFolder:GetChildren()) do
+                local clickBox = box:FindFirstChild("ClickBox")
+
+                if clickBox then
+                    local cd = clickBox:FindFirstChildOfClass("ClickDetector")
+
+                    if cd then
+                        fireclickdetector(cd)
+                    else
+                        local char = player.Character
+                        if char and char:FindFirstChild("HumanoidRootPart") then
+                            firetouchinterest(char.HumanoidRootPart, clickBox, 0)
+                            firetouchinterest(char.HumanoidRootPart, clickBox, 1)
+                        end
+                    end
+
+                    -- small delay per box (prevents spam)
+                    task.wait(0.7)
+                end
+            end
+
+            -- ðŸ”¥ main delay (3â€“4 seconds random)
+            task.wait(math.random(3,4))
+        else
+            task.wait(1)
+        end
+    end
+end)
+
+-- toggle
+Tab:CreateToggle({
+   Name = "Auto Collect (Safe)",
+   CurrentValue = false,
+   Callback = function(value)
+      AutoCollect = value
+   end,
+})
